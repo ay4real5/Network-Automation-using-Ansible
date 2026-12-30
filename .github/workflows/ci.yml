@@ -1,0 +1,41 @@
+name: Network Automation CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install validation dependencies
+        run: pip install PyYAML Jinja2 yamllint pytest
+
+      - name: Lint YAML files
+        run: |
+          yamllint -d "{extends: default, rules: {line-length: {max: 140}, truthy: disable, document-start: disable}}" \
+            inventory playbooks requirements.yml .github/workflows/ci.yml
+
+      - name: Validate Jinja2 templates parse cleanly
+        run: |
+          python -c "
+          from pathlib import Path
+          import jinja2
+          env = jinja2.Environment()
+          for tpl in sorted(Path('templates').glob('*.j2')):
+              env.parse(tpl.read_text(encoding='utf-8'))
+              print(f'OK: {tpl}')
+          "
+
+      - name: Run Python unit tests
+        run: python -m pytest -v
