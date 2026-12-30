@@ -1,0 +1,13 @@
+---
+ansible_connection: ansible.netcommon.netconf
+ansible_network_os: junipernetworks.junos.junos
+ansible_user: "{{ lookup('env', 'NET_USER') }}"
+ansible_password: "{{ lookup('env', 'NET_PASS') }}"
+
+junos_bgp_neighbors:
+  - peer_ip: 203.0.113.1
+    remote_as: 64512
+    description: "ISP-PRIMARY-UPSTREAM"
+  - peer_ip: 203.0.113.5
+    remote_as: 64513
+    description: "ISP-SECONDARY-UPSTREAM"
