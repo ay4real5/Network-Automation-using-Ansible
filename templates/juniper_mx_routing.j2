@@ -1,0 +1,8 @@
+# Managed by Ansible — Juniper MX BGP Peering (set format)
+set routing-options autonomous-system {{ bgp_asn }}
+set protocols bgp log-updown
+{% for peer in junos_bgp_neighbors %}
+set protocols bgp group EBGP-PEERS type external
+set protocols bgp group EBGP-PEERS neighbor {{ peer.peer_ip }} peer-as {{ peer.remote_as }}
+set protocols bgp group EBGP-PEERS neighbor {{ peer.peer_ip }} description "{{ peer.description }}"
+{% endfor %}
