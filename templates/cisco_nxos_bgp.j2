@@ -1,0 +1,21 @@
+! Managed by Ansible — Cisco NX-OS BGP & OSPF Provisioning
+feature bgp
+feature ospf
+
+router ospf {{ ospf_process_id }}
+  router-id {{ ansible_host }}
+  log-adjacency-changes
+
+router bgp {{ bgp_asn }}
+  router-id {{ ansible_host }}
+  log-neighbor-changes
+  address-family ipv4 unicast
+{% for prefix in bgp_networks %}
+    network {{ prefix }}
+{% endfor %}
+{% for peer in bgp_neighbors %}
+  neighbor {{ peer.peer_ip }}
+    remote-as {{ peer.remote_as }}
+    description {{ peer.description }}
+    address-family ipv4 unicast
+{% endfor %}
