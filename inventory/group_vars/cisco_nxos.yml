@@ -1,0 +1,30 @@
+---
+ansible_connection: ansible.netcommon.network_cli
+ansible_network_os: cisco.nxos.nxos
+ansible_user: "{{ lookup('env', 'NET_USER') }}"
+ansible_password: "{{ lookup('env', 'NET_PASS') }}"
+ansible_become: true
+ansible_become_method: enable
+
+standard_vlans:
+  - vlan_id: 10
+    name: MGMT_OOB
+  - vlan_id: 20
+    name: APP_PROD
+  - vlan_id: 30
+    name: DB_INTERNAL
+  - vlan_id: 40
+    name: CLOUD_INTERCONNECT
+  - vlan_id: 99
+    name: NATIVE_UNUSED
+
+bgp_neighbors:
+  - peer_ip: 192.0.2.21
+    remote_as: 65100
+    description: "iBGP-DC1-SPINE01"
+  - peer_ip: 198.51.100.10
+    remote_as: 65200
+    description: "eBGP-DC2-EDGE01"
+bgp_networks:
+  - 192.0.2.0/24
+  - 198.51.100.0/24
