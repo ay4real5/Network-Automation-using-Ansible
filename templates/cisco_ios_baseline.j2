@@ -1,0 +1,24 @@
+! Managed by Ansible — Cisco IOS-XE Baseline Hardening
+ip domain name {{ domain_name }}
+ip ssh version 2
+ip ssh time-out 60
+ip ssh authentication-retries 3
+no ip http server
+no ip http secure-server
+service timestamps log datetime msec localtime show-timezone
+service timestamps debug datetime msec localtime show-timezone
+logging buffered 65536 informational
+{% for server in syslog_servers %}
+logging host {{ server }}
+{% endfor %}
+{% for server in ntp_servers %}
+ntp server {{ server }}
+{% endfor %}
+{% for server in dns_servers %}
+ip name-server {{ server }}
+{% endfor %}
+snmp-server contact {{ snmp_contact }}
+snmp-server location {{ snmp_location }}
+banner motd ^C
+{{ login_banner | trim }}
+^C
