@@ -1,0 +1,18 @@
+---
+# NetBox Dynamic Inventory Configuration
+# Requires NETBOX_API and NETBOX_TOKEN environment variables.
+plugin: netbox.netbox.nb_inventory
+api_endpoint: "{{ lookup('env', 'NETBOX_API') }}"
+token: "{{ lookup('env', 'NETBOX_TOKEN') }}"
+validate_certs: true
+config_context: true
+flatten_config_context: true
+group_by:
+  - device_roles
+  - platforms
+  - sites
+query_filters:
+  - status: active
+  - has_primary_ip: "true"
+compose:
+  ansible_host: primary_ip4.address | ansible.utils.ipaddr('address')
