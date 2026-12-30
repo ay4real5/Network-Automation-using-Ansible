@@ -1,0 +1,76 @@
+---
+- name: Back up multi-vendor network device configurations
+  hosts: cisco_ios:cisco_nxos:juniper_mx:fortigate
+  gather_facts: false
+  vars:
+    timestamp: "{{ lookup('pipe', 'date -u +%Y%m%dT%H%M%SZ') }}"
+
+  tasks:
+    - name: Ensure local backup directory exists
+      ansible.builtin.file:
+        path: "{{ backup_dir }}/{{ site | default('default') }}"
+        state: directory
+        mode: "0750"
+      delegate_to: localhost
+      run_once: false
+
+    - name: Capture Cisco IOS-XE running configuration
+      cisco.ios.ios_command:
+        commands:
+          - show running-config
+      register: ios_cfg
+      when: ansible_network_os == "cisco.ios.ios"
+
+    - name: Save Cisco IOS-XE backup
+      ansible.builtin.copy:
+        content: "{{ ios_cfg.stdout[0] }}"
+        dest: "{{ backup_dir }}/{{ site }}/{{ inventory_hostname }}_{{ timestamp }}.cfg"
+        mode: "0640"
+      delegate_to: localhost
+      when: ansible_network_os == "cisco.ios.ios" and not ansible_check_mode
+
+    - name: Capture Cisco NX-OS running configuration
+      cisco.nxos.nxos_command:
+        commands:
+          - show running-config
+      register: nxos_cfg
+      when: ansible_network_os == "cisco.nxos.nxos"
+
+    - name: Save Cisco NX-OS backup
+      ansible.builtin.copy:
+        content: "{{ nxos_cfg.stdout[0] }}"
+        dest: "{{ backup_dir }}/{{ site }}/{{ inventory_hostname }}_{{ timestamp }}.cfg"
+        mode: "0640"
+      delegate_to: localhost
+      when: ansible_network_os == "cisco.nxos.nxos" and not ansible_check_mode
+
+    - name: Capture Juniper Junos configuration
+      junipernetworks.junos.junos_command:
+        commands:
+          - show configuration | display set
+      register: junos_cfg
+      when: ansible_network_os == "junipernetworks.junos.junos"
+
+    - name: Save Juniper Junos backup
+      ansible.builtin.copy:
+        content: "{{ junos_cfg.stdout[0] }}"
+        dest: "{{ backup_dir }}/{{ site }}/{{ inventory_hostname }}_{{ timestamp }}.set"
+        mode: "0640"
+      delegate_to: localhost
+      when: ansible_network_os == "junipernetworks.junos.junos" and not ansible_check_mode
+
+    - name: Capture FortiGate configuration summary via REST API
+      fortinet.fortios.fortios_monitor_fact:
+        selector: system_config_backup
+        params:
+          scope: global
+      register: fg_cfg
+      when: ansible_network_os == "fortinet.fortios.fortios"
+
+    - name: Save FortiGate backup metadata
+      ansible.builtin.copy:
+        content: "{{ fg_cfg | to_nice_json }}"
+        dest: "{{ backup_dir }}/{{ site }}/{{ inventory_hostname }}_{{ timestamp }}.json"
+        mode: "0640"
+      delegate_to: localhost
+      when: ansible_network_os == "fortinet.fortios.fortios" and not ansible_check_mode
