@@ -1,0 +1,28 @@
+---
+# Global baseline variables shared across all sites and platforms
+organization: "Enterprise NetOps Lab"
+backup_dir: "{{ playbook_dir }}/../backups"
+
+ntp_servers:
+  - 192.0.2.123
+  - 198.51.100.123
+
+syslog_servers:
+  - 192.0.2.200
+  - 198.51.100.200
+
+dns_servers:
+  - 192.0.2.53
+  - 198.51.100.53
+
+snmp_contact: "netops@example.com"
+snmp_location: "US-East Multi-DC"
+snmp_v3_group: "NETOPS_RO_V3"
+
+domain_name: "lab.example.com"
+login_banner: |
+  Authorized access only. All activity is logged and audited.
+
+bgp_asn: 65100
+ospf_process_id: 10
+ospf_area: 0
