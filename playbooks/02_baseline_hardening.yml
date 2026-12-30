@@ -1,0 +1,28 @@
+---
+- name: Enforce NTP, syslog, SSH, and SNMPv3 baseline hardening
+  hosts: cisco_ios:juniper_mx
+  gather_facts: false
+
+  tasks:
+    - name: Apply baseline hardening template to Cisco IOS-XE routers
+      cisco.ios.ios_config:
+        src: "{{ playbook_dir }}/../templates/cisco_ios_baseline.j2"
+        save_when: modified
+      when: ansible_network_os == "cisco.ios.ios"
+
+    - name: Enforce NTP servers on Juniper MX routers
+      junipernetworks.junos.junos_ntp_global:
+        config:
+          servers: >-
+            {{ ntp_servers | map('community.general.dict_kv', 'server') | list }}
+        state: merged
+      when: ansible_network_os == "junipernetworks.junos.junos"
+
+    - name: Enforce login banner and syslog hosts on Juniper MX routers
+      junipernetworks.junos.junos_config:
+        lines:
+          - "set system syslog host {{ item }} any notice"
+          - "set system login message \"{{ login_banner | trim }}\""
+        comment: "Managed by Ansible baseline hardening playbook"
+      loop: "{{ syslog_servers }}"
+      when: ansible_network_os == "junipernetworks.junos.junos"
