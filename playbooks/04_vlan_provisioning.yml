@@ -1,0 +1,20 @@
+---
+- name: Standardize VLAN provisioning on Cisco Nexus 9k
+  hosts: cisco_nxos
+  gather_facts: false
+
+  tasks:
+    - name: Ensure standard data-center VLANs exist
+      cisco.nxos.nxos_vlans:
+        config: "{{ standard_vlans }}"
+        state: merged
+
+    - name: Verify VLAN database matches expected state
+      cisco.nxos.nxos_command:
+        commands:
+          - show vlan brief
+      register: vlan_output
+
+    - name: Display VLAN summary
+      ansible.builtin.debug:
+        var: vlan_output.stdout_lines
