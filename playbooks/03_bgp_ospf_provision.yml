@@ -1,0 +1,27 @@
+---
+- name: Provision BGP and OSPF routing from templates
+  hosts: cisco_nxos:juniper_mx
+  gather_facts: false
+
+  tasks:
+    - name: Apply BGP and OSPF configuration to Cisco Nexus 9k devices
+      cisco.nxos.nxos_config:
+        src: "{{ playbook_dir }}/../templates/cisco_nxos_bgp.j2"
+        save_when: modified
+      when: ansible_network_os == "cisco.nxos.nxos"
+
+    - name: Render Juniper MX BGP peering configuration
+      ansible.builtin.template:
+        src: "{{ playbook_dir }}/../templates/juniper_mx_routing.j2"
+        dest: "/tmp/{{ inventory_hostname }}_routing.set"
+        mode: "0600"
+      delegate_to: localhost
+      when: ansible_network_os == "junipernetworks.junos.junos"
+
+    - name: Apply BGP peering configuration to Juniper MX via NETCONF
+      junipernetworks.junos.junos_config:
+        src: "/tmp/{{ inventory_hostname }}_routing.set"
+        src_format: set
+        confirm: 5
+        comment: "BGP peering update via Ansible"
+      when: ansible_network_os == "junipernetworks.junos.junos"
