@@ -1,0 +1,59 @@
+---
+- name: Pre/post-change routing and interface health verification
+  hosts: cisco_ios:cisco_nxos:juniper_mx
+  gather_facts: false
+
+  tasks:
+    - name: Collect BGP and OSPF summary on Cisco IOS-XE
+      cisco.ios.ios_command:
+        commands:
+          - show ip bgp summary
+          - show ip ospf neighbor
+          - show ip interface brief
+      register: ios_health
+      when: ansible_network_os == "cisco.ios.ios"
+
+    - name: Collect BGP and OSPF summary on Cisco NX-OS
+      cisco.nxos.nxos_command:
+        commands:
+          - show ip bgp summary
+          - show ip ospf neighbors
+          - show interface brief
+      register: nxos_health
+      when: ansible_network_os == "cisco.nxos.nxos"
+
+    - name: Collect BGP and interface summary on Juniper MX
+      junipernetworks.junos.junos_command:
+        commands:
+          - show bgp summary
+          - show ospf neighbor
+          - show interfaces terse
+      register: junos_health
+      when: ansible_network_os == "junipernetworks.junos.junos"
+
+    - name: Assert no IOS-XE BGP neighbor output contains 'Idle' or 'Active'
+      ansible.builtin.assert:
+        that:
+          - "'Idle' not in ios_health.stdout[0]"
+          - "'Active' not in ios_health.stdout[0]"
+        fail_msg: "One or more BGP sessions on {{ inventory_hostname }} are not Established."
+        success_msg: "All BGP sessions on {{ inventory_hostname }} passed health check."
+      when: ansible_network_os == "cisco.ios.ios"
+
+    - name: Assert no NX-OS BGP neighbor output contains 'Idle' or 'Active'
+      ansible.builtin.assert:
+        that:
+          - "'Idle' not in nxos_health.stdout[0]"
+          - "'Active' not in nxos_health.stdout[0]"
+        fail_msg: "One or more BGP sessions on {{ inventory_hostname }} are not Established."
+        success_msg: "All BGP sessions on {{ inventory_hostname }} passed health check."
+      when: ansible_network_os == "cisco.nxos.nxos"
+
+    - name: Assert Juniper MX BGP summary shows no down states
+      ansible.builtin.assert:
+        that:
+          - "'Idle' not in junos_health.stdout[0]"
+          - "'Active' not in junos_health.stdout[0]"
+        fail_msg: "One or more BGP sessions on {{ inventory_hostname }} are not Established."
+        success_msg: "All BGP sessions on {{ inventory_hostname }} passed health check."
+      when: ansible_network_os == "junipernetworks.junos.junos"
