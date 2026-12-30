@@ -1,0 +1,14 @@
+---
+collections:
+  - name: cisco.ios
+    version: ">=9.0.0"
+  - name: cisco.nxos
+    version: ">=9.0.0"
+  - name: junipernetworks.junos
+    version: ">=9.0.0"
+  - name: fortinet.fortios
+    version: ">=2.3.0"
+  - name: netbox.netbox
+    version: ">=3.20.0"
+  - name: ansible.utils
+    version: ">=5.0.0"
